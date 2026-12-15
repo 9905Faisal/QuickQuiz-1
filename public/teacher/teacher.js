@@ -53,21 +53,6 @@ function chrome(path) {
     $("#tName").textContent = me.name;
 }
 
-/* ---------- Teacher password check (no side effects on the server) ---------- */
-async function passwordOk(pw) {
-    let r;
-    try {
-        r = await fetch(apiBase + "/api/questions", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ password: pw }),
-        });
-    } catch {
-        throw Error("Cannot reach the C++ backend. Start the Docker server.");
-    }
-    return r.status !== 403;
-}
-
 /* ---------- Login / register ---------- */
 function authPage(mode) {
     document.body.classList.add("auth");
@@ -302,7 +287,6 @@ async function viewCreate() {
     $("#qForm").onsubmit = async (e) => {
         e.preventDefault();
         const d = Object.fromEntries(new FormData(e.target));
-        d.password = pass || "1234";
         try {
             const r = await post("/api/questions", d);
             toast(r.message || "Question added.");
@@ -321,7 +305,6 @@ async function viewCreate() {
         b.disabled = true;
         try {
             const r = await post("/api/rooms", {
-                password: pass || "1234",
                 title: $("#etitle").value.trim() || "Classroom Exam",
                 duration: $("#edur").value || 15,
             });

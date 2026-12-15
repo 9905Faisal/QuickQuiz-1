@@ -164,21 +164,18 @@ void handle(SOCKET c){
     else if(method=="GET"&&path=="/api/health")reply(c,200,"application/json","{\"ok\":true,\"server\":\"QuickQuiz C++\"}");
     else if(method=="GET"&&path=="/api/questions")reply(c,200,"application/json",allQuestionsJson(false));
     else if(method=="POST"&&path=="/api/questions"){
-        if(field(form,"password")!="1234")reply(c,403,"application/json","{\"ok\":false,\"message\":\"Teacher password is incorrect.\"}");
-        else{
-            Question q;q.id=nextQuestionId++;q.text=field(form,"question");
-            q.teacher=true;
-            q.type=field(form,"type");if(q.type.empty())q.type="mcq";
-            q.correctText=field(form,"correctText");
-            q.options={field(form,"option1"),field(form,"option2"),field(form,"option3"),field(form,"option4")};
-            try{q.answer=std::stoi(field(form,"answer"))-1;}catch(...){q.answer=-1;}
-            bool ok=!q.text.empty();
-            if(q.type=="mcq"){ok=ok&&q.answer>=0&&q.answer<4;for(const auto&o:q.options)if(o.empty())ok=false;}
-            else if(q.type=="fill"){ok=ok&&!q.correctText.empty();}
-            else if(q.type!="short"&&q.type!="broad"){ok=false;}
-            if(!ok){--nextQuestionId;reply(c,400,"application/json","{\"ok\":false,\"message\":\"Complete the question and all required fields for this question type.\"}");}
-            else{questions.push_back(q);saveQuestions();reply(c,201,"application/json","{\"ok\":true,\"message\":\"Question added successfully.\"}");}
-        }
+        Question q;q.id=nextQuestionId++;q.text=field(form,"question");
+        q.teacher=true;
+        q.type=field(form,"type");if(q.type.empty())q.type="mcq";
+        q.correctText=field(form,"correctText");
+        q.options={field(form,"option1"),field(form,"option2"),field(form,"option3"),field(form,"option4")};
+        try{q.answer=std::stoi(field(form,"answer"))-1;}catch(...){q.answer=-1;}
+        bool ok=!q.text.empty();
+        if(q.type=="mcq"){ok=ok&&q.answer>=0&&q.answer<4;for(const auto&o:q.options)if(o.empty())ok=false;}
+        else if(q.type=="fill"){ok=ok&&!q.correctText.empty();}
+        else if(q.type!="short"&&q.type!="broad"){ok=false;}
+        if(!ok){--nextQuestionId;reply(c,400,"application/json","{\"ok\":false,\"message\":\"Complete the question and all required fields for this question type.\"}");}
+        else{questions.push_back(q);saveQuestions();reply(c,201,"application/json","{\"ok\":true,\"message\":\"Question added successfully.\"}");}
     }
     else if(method=="POST"&&path=="/api/submit"){
         int id=-1,choice=-1;try{id=std::stoi(field(form,"id"));choice=field(form,"choice").empty()?(-1):std::stoi(field(form,"choice"));}catch(...){}
@@ -200,8 +197,7 @@ void handle(SOCKET c){
         }
     }
     else if(method=="POST"&&path=="/api/rooms"){
-        if(field(form,"password")!="1234")reply(c,403,"application/json","{\"ok\":false,\"message\":\"Teacher password is incorrect.\"}");
-        else if(questions.empty())reply(c,400,"application/json","{\"ok\":false,\"message\":\"Add questions before creating an exam.\"}");
+        if(questions.empty())reply(c,400,"application/json","{\"ok\":false,\"message\":\"Add questions before creating an exam.\"}");
         else{
             Room r;r.code=roomCode();r.title=field(form,"title");if(r.title.empty())r.title="Classroom Exam";
             try{r.duration=std::stoi(field(form,"duration"));}catch(...){r.duration=15;}r.duration=std::clamp(r.duration,1,180);
