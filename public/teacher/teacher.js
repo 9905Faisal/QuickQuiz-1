@@ -90,7 +90,7 @@ function authPage(mode) {
     app.innerHTML = `<div class="auth"><aside class="auth-brand"><a class="logo inv" href="../index.html"><b>Q</b> QuickQuiz</a>
     <div class="ftiles"><span class="ftile b">${ic("book", 30, "#fff")}</span><span class="ftile a">${ic("cap", 28, "#fff")}</span><span class="ftile">${ic("check", 30, "#fff")}</span></div>
     <div class="auth-copy"><h2>Teach smarter.<br>Test faster.</h2><ul><li>${ic("check", 22, "#ffd0c4")}Create unlimited questions</li><li>${ic("check", 22, "#ffd0c4")}Share exams with a code</li><li>${ic("check", 22, "#ffd0c4")}See every student's result</li></ul></div></aside>
-    <section class="auth-form"><div class="auth-box">${form}</div></section></div>`;
+    <section class="auth-form"><div class="auth-box${login ? "" : " register-box"}">${form}</div></section></div>`;
     $("#authForm").onsubmit = async (e) => {
         e.preventDefault();
         const d = Object.fromEntries(new FormData(e.target)),
