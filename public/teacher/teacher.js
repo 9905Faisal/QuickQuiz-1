@@ -259,9 +259,11 @@ async function viewCreate() {
         ) +
             `
     <div class="g2"><div class="stack">
-      <div class="card"><h3 style="margin-bottom:14px">Exam details</h3><div class="cols">
+      <div class="card exam-details"><h3 style="margin-bottom:14px">Exam details</h3><div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))">
         <label class="field">Exam title<span class="in"><input id="etitle" value="Classroom Exam"></span></label>
-        <label class="field">Time limit (minutes)<span class="in"><input id="edur" type="number" min="1" max="180" value="15"></span></label></div></div>
+        <label class="field">Time limit (minutes)<span class="in"><input id="edur" type="number" min="1" max="180" value="15"></span></label>
+        <label class="field">Teacher password<span class="in"><input id="epass" type="password" value="1234" placeholder="Enter teacher password" required autocomplete="off"></span></label></div>
+        <small class="muted">Enter the demo teacher password (1234) to save questions and publish this exam.</small></div>
       <form class="card form" id="qForm"><div class="card-head" style="margin:0"><h3>Add a question</h3><span class="pill vio" id="qTypeTag"></span></div>
         <label class="field">Question type<span class="in"><select id="qType" name="type"><option value="mcq">Multiple choice (MCQ)</option><option value="fill">Fill in the blanks</option><option value="short">Short question</option><option value="broad">Broad question</option></select></span></label>
         <label class="field">Question<span class="in"><input name="question" placeholder="Enter your question" required></span></label>
@@ -297,12 +299,15 @@ async function viewCreate() {
             t === "short" || t === "broad" ? "Short and broad answers are sent to you for review." : "";
     };
     $("#qType").onchange = sync;
+    $("#epass").oninput = (e) => {
+        pass = e.target.value;
+    };
     sync();
     refresh();
     $("#qForm").onsubmit = async (e) => {
         e.preventDefault();
         const d = Object.fromEntries(new FormData(e.target));
-        d.password = pass;
+        d.password = $("#epass").value;
         try {
             const r = await post("/api/questions", d);
             toast(r.message || "Question added.");
@@ -321,7 +326,7 @@ async function viewCreate() {
         b.disabled = true;
         try {
             const r = await post("/api/rooms", {
-                password: pass,
+                password: $("#epass").value,
                 title: $("#etitle").value.trim() || "Classroom Exam",
                 duration: $("#edur").value || 15,
             });
