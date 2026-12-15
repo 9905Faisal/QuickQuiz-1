@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuickQuiz — Student portal</title>
+  <link rel="stylesheet" href="../assets/common.css" />
+</head>
+<body class="auth">
+  <div class="shell">
+    <header class="s-top">
+      <a class="logo" href="#/home"><b>Q</b> QuickQuiz</a>
+      <nav class="s-menu" id="sMenu" aria-label="Main menu"></nav>
+      <div class="s-right">
+        <span id="serverState" class="state">Connecting to C++...</span>
+        <span class="pts" id="ptsBadge"></span>
+        <a class="avatar" id="avatar" href="#/profile" aria-label="Your profile"></a>
+      </div>
+    </header>
+  </div>
+  <div id="app"></div>
+  <nav class="tabbar" id="tabbar" aria-label="Student menu"></nav>
+  <script src="../assets/common.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>

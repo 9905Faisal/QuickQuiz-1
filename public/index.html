@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuickQuiz — Practice. Participate. Progress.</title>
+  <link rel="stylesheet" href="assets/common.css" />
+  <link rel="alternate" href="/main.cpp" type="text/plain" title="C++ source: main.cpp" />
+</head>
+<body>
+  <header class="nav" id="topNav">
+    <a class="logo" href="index.html"><b>Q</b> QuickQuiz</a>
+    <nav class="menu" aria-label="Main menu">
+      <a href="#portals">Choose portal</a>
+      <a href="student/index.html#/login">Students</a>
+      <a href="teacher/index.html#/login">Teachers</a>
+    </nav>
+    <div class="navright">
+      <span id="serverState" class="state">Connecting to C++...</span>
+      <button type="button" class="burger" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"></button>
+    </div>
+  </header>
+
+  <div class="drawer" id="drawer">
+    <div class="drawer-top">
+      <a class="logo inv" href="index.html"><b>Q</b> QuickQuiz</a>
+      <button type="button" class="burger" id="drawerClose" aria-label="Close menu"></button>
+    </div>
+    <nav class="drawer-links" aria-label="Mobile menu" id="drawerLinks"></nav>
+    <div class="drawer-actions">
+      <a class="btn white block" href="student/index.html#/login">Student portal</a>
+      <a class="btn glass block" href="teacher/index.html#/login">Teacher portal</a>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-inner wrap">
+      <div>
+        <p class="kicker">Practice. Participate. Progress.</p>
+        <h1>Quizzes and exams, made exciting.</h1>
+        <p class="lead">Play quizzes, create classroom questions, or join an exam room with a code. Students and teachers each get their own space.</p>
+        <div class="actions">
+          <a class="btn white" href="student/index.html#/login">I'm a student →</a>
+          <a class="btn glass" href="teacher/index.html#/login">I'm a teacher</a>
+        </div>
+        <ul class="hchips" aria-label="Question types">
+          <li>Multiple choice</li><li>Fill in the blanks</li><li>Short questions</li><li>Broad questions</li>
+        </ul>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hcard">
+          <div class="kicker">Sample question</div>
+          <p class="t">Which planet is known as the Red Planet?</p>
+          <div class="o">Venus</div><div class="o ok">Mars</div><div class="o">Jupiter</div>
+        </div>
+        <span class="float f1" id="fTrophy"></span>
+        <span class="float f2" id="fBolt"></span>
+        <span class="float f3">Instant score!</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap" id="portals">
+    <div class="sec">
+      <p class="kicker">Your learning space</p>
+      <h2>Choose your portal</h2>
+    </div>
+    <section class="portals">
+      <article class="card portal">
+        <div id="icoStudent"></div>
+        <span class="kicker">For students</span>
+        <h3>Student portal</h3>
+        <ul>
+          <li>Play quizzes and earn points</li>
+          <li>Join a teacher's exam with a room code</li>
+          <li>See your results and certificate</li>
+        </ul>
+        <a class="btn primary" href="student/index.html#/login">Open student portal →</a>
+      </article>
+      <article class="card portal">
+        <div id="icoTeacher"></div>
+        <span class="kicker">For teachers</span>
+        <h3>Teacher portal</h3>
+        <ul>
+          <li>Add questions to your question bank</li>
+          <li>Create exam rooms and share the code</li>
+          <li>Check every student's results</li>
+        </ul>
+        <a class="btn primary" href="teacher/index.html#/login">Open teacher portal →</a>
+      </article>
+    </section>
+  </main>
+  <section class="wrap cpp-section" id="cppSource">
+    <div class="sec">
+      <p class="kicker">C++ source</p>
+      <h2>main.cpp</h2>
+    </div>
+    <div class="cpp-toolbar">
+      <a class="btn primary small" href="/main.cpp" target="_blank" rel="noopener">Open main.cpp in Chrome</a>
+      <span id="cppLoadStatus" class="muted">Loading C++ source...</span>
+    </div>
+    <pre class="cpp-code"><code id="cppCode">Unable to load main.cpp. Start the C++ server with start.bat.</code></pre>
+  </section>
+  <footer class="wrap foot"><b>QuickQuiz</b><span>Frontend: HTML · CSS · JavaScript &nbsp; | &nbsp; <a href="/main.cpp" target="_blank" rel="noopener">Backend: C++ (main.cpp)</a></span></footer>
+
+  <script src="assets/common.js"></script>
+  <script>
+    $('#menuBtn').innerHTML=ic('menu',26);$('#drawerClose').innerHTML=ic('x',26);
+    $('#fTrophy').innerHTML=ic('trophy',38,'#fff');$('#fBolt').innerHTML=ic('bolt',32,'#fff');
+    $('#icoStudent').innerHTML=ico('pencil','violet',56);$('#icoTeacher').innerHTML=ico('list','peach',56);
+    $('#drawerLinks').innerHTML=[['home','Home','index.html'],['pencil','Student portal','student/index.html#/login'],['list','Teacher portal','teacher/index.html#/login']]
+      .map(([i,t,h])=>`<a href="${h}">${ic(i,24)}${t}</a>`).join('');
+    const drawer=$('#drawer'),btn=$('#menuBtn');
+    const close=()=>{drawer.classList.remove('open');btn.setAttribute('aria-expanded','false');document.body.classList.remove('lock')};
+    btn.onclick=()=>{drawer.classList.add('open');btn.setAttribute('aria-expanded','true');document.body.classList.add('lock')};
+    $('#drawerClose').onclick=close;
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+    const nav=$('#topNav'),upd=()=>nav.classList.toggle('solid',scrollY>24);
+    addEventListener('scroll',upd,{passive:true});upd();
+    ping($('#serverState'));
+    (async()=>{
+      const code=$('#cppCode'),status=$('#cppLoadStatus');
+      try{
+        const r=await fetch((apiBase||'')+'/main.cpp');
+        if(!r.ok)throw Error('main.cpp was not found');
+        code.textContent=await r.text();
+        status.textContent='main.cpp loaded from the C++ server';
+      }catch(error){
+        status.textContent='C++ server offline';
+        code.textContent='Unable to load main.cpp. Run start.bat, then refresh this page.';
+      }
+    })();
+  </script>
+</body>
+</html>
