@@ -341,9 +341,10 @@ p {
 .field input,
 .field select {
     flex: 1;
-    width: 100%;
+    width: 1000px;
     min-width: 0;
     border: 0;
+    overflow: hidden;
     background: transparent;
     font-size: 15px;
     color: var(--ink);
@@ -576,7 +577,8 @@ body.auth .shell {
     max-width: 520px;
 }
 .auth-box.register-box {
-    max-width: 760px;
+    width: 100%;
+    max-width: 1000px;
 }
 .auth-box.register-box .cols {
     grid-template-columns: 1fr;
