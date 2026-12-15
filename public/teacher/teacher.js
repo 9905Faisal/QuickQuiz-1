@@ -8,7 +8,7 @@ const profiles = () => Store.get(TKEY, {});
 const session = () => {
     const saved = Sess.get(TSES, null);
     me = saved ? profiles()[saved.email] || null : null;
-    pass = me && saved.pass ? saved.pass : "";
+    pass = me ? "1234" : "";
     return me;
 };
 const page = (h) => {
@@ -79,14 +79,15 @@ function authPage(mode) {
         ? `
     <h1>Welcome back</h1><p class="sub">Log in to manage your questions and exams.</p>
     <div class="tabs2" style="margin-bottom:20px"><a href="../student/index.html#/login">Student</a><span class="on">Teacher</span></div>
-    <form class="form" id="authForm">${f("mail", "Email", "email", "you@school.com", "email")}${f("lock", "Teacher password", "password", "Demo password: 1234", "password")}
+    <form class="form" id="authForm">${f("mail", "Email", "email", "you@school.com", "email")}${f("lock", "Teacher password", "password", "Enter your password", "password")}
     <p class="msg err" id="msg" role="alert"></p><button class="btn primary block">Log in</button>
     <p class="auth-foot">New here? <a class="linkbtn" href="#/register">Create teacher account</a></p></form>`
         : `
     <h1>Create teacher account</h1><p class="sub">Set up your classroom in a minute.</p>
     <form class="form" id="authForm"><div class="cols">${f("user", "Full name", "name", "Your name")}${f("mail", "Email", "email", "you@school.com", "email")}</div>
     <div class="cols">${f("building", "School / Institute", "school", "Institution name")}${f("book", "Subject", "subject", "e.g. Physics")}</div>
-    <div class="cols">${f("lock", "Teacher password", "password", "Demo password: 1234", "password")}${f("lock", "Confirm password", "password2", "Repeat password", "password")}</div>
+    <div class="cols">${f("lock", "Teacher password", "password", "Create strong password", "password")}${f("lock", "Confirm password", "password2", "Repeat password", "password")}</div>
+    <p class="password-hint">Use 8+ characters with uppercase, lowercase, a number, and a symbol.</p>
     <p class="msg err" id="msg" role="alert"></p><button class="btn primary block">Create account</button>
     <p class="auth-foot">Already registered? <a class="linkbtn" href="#/login">Log in</a></p></form>`;
     app.innerHTML = `<div class="auth"><aside class="auth-brand"><a class="logo inv" href="../index.html"><b>Q</b> QuickQuiz</a>
@@ -104,19 +105,46 @@ function authPage(mode) {
             m.textContent = "The two passwords do not match.";
             return;
         }
-        b.disabled = true;
-        try {
-            if (!(await passwordOk(d.password))) {
-                m.textContent = "Teacher password is incorrect.";
-                b.disabled = false;
+        if (!login) {
+            const weakPassword = passwordError(d.password);
+            if (weakPassword) {
+                m.textContent = weakPassword;
                 return;
             }
+        }
+        b.disabled = true;
+        try {
             const all = profiles();
             if (login) {
-                if (!all[email]) all[email] = { name: email.split("@")[0], email, school: "", subject: "" };
-            } else all[email] = { name: d.name.trim(), email, school: d.school.trim(), subject: d.subject.trim() };
+                const profile = all[email];
+                if (!profile || !profile.hash) {
+                    m.textContent = "No teacher account with this email on this device. Create an account first.";
+                    b.disabled = false;
+                    return;
+                }
+                if (profile.hash !== (await sha(d.password))) {
+                    m.textContent = "Wrong password. Please try again.";
+                    b.disabled = false;
+                    return;
+                }
+                pass = "1234";
+            } else {
+                if (all[email]) {
+                    m.textContent = "This email already has an account. Log in instead.";
+                    b.disabled = false;
+                    return;
+                }
+                all[email] = {
+                    name: d.name.trim(),
+                    email,
+                    school: d.school.trim(),
+                    subject: d.subject.trim(),
+                    hash: await sha(d.password),
+                };
+                pass = "1234";
+            }
             Store.set(TKEY, all);
-            Sess.set(TSES, { email, pass: d.password });
+            Sess.set(TSES, { email });
             go("/home");
         } catch (err) {
             m.textContent = err.message;

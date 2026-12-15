@@ -73,6 +73,7 @@ function authPage(mode) {
     <h1>Create student account</h1><p class="sub">Start collecting points in a minute.</p>
     <form class="form" id="authForm">${field("user", "Full name", "name", "Your name")}${field("mail", "Email", "email", "you@school.com", "email")}
     <div class="cols">${field("lock", "Password", "password", "Create password", "password")}${field("lock", "Confirm password", "password2", "Repeat password", "password")}</div>
+    <p class="password-hint">Use 8+ characters with uppercase, lowercase, a number, and a symbol.</p>
     <p class="msg err" id="msg" role="alert"></p><button class="btn primary block">Create account</button>
     <p class="auth-foot">Already registered? <a class="linkbtn" href="#/login">Log in</a></p>
     <p class="auth-foot" style="font-size:13px">Your account and points are saved in this browser on this device.</p></form>`;
@@ -97,8 +98,9 @@ function authPage(mode) {
                 return;
             }
         } else {
-            if (f.password.length < 4) {
-                m.textContent = "Use at least 4 characters for the password.";
+            const weakPassword = passwordError(f.password);
+            if (weakPassword) {
+                m.textContent = weakPassword;
                 return;
             }
             if (f.password !== f.password2) {
