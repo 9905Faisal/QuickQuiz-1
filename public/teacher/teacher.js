@@ -1,4 +1,29 @@
 /* QuickQuiz - Teacher portal */
+const TKEY = "qq_teachers",
+    TSES = "qq_teacher_session";
+let me = null,
+    pass = "";
+const app = $("#app");
+const profiles = () => Store.get(TKEY, {});
+const session = () => {
+    const saved = Sess.get(TSES, null);
+    me = saved ? profiles()[saved.email] || null : null;
+    pass = me && saved.pass ? saved.pass : "";
+    return me;
+};
+const page = (h) => {
+    document.body.classList.remove("auth");
+    app.innerHTML = `<div class="t-main-inner">${h}</div>`;
+};
+const shell = (h) => page(h);
+const head = (title, description, actions = "") =>
+    `<div class="head"><div><h1>${title}</h1><p>${description}</p></div>${actions}</div>`;
+const pct = (s) => (s.total ? Math.round((s.score / s.total) * 100) : 0);
+const roomsKey = () => `qq_teacher_rooms_${me ? me.email : "guest"}`;
+const getRooms = () => Store.get(roomsKey(), []);
+const shareLink = (code) =>
+    `${location.origin}${location.pathname.replace(/\/teacher\/.*$/, "/student/index.html")}#/take?code=${encodeURIComponent(code)}`;
+
 /* ---------- Menu ---------- */
 const NAV = [
     ["home", "Dashboard", "/home"],
