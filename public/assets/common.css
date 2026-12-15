@@ -490,18 +490,6 @@ body.auth .shell {
     min-height: 100vh;
     background: #fff;
 }
-body.teacher-register .auth {
-    grid-template-columns: 1fr;
-}
-body.teacher-register .auth-brand {
-    display: none;
-}
-body.teacher-register .auth-form {
-    width: 100%;
-    min-height: 100vh;
-    align-items: flex-start;
-    padding: 56px 32px;
-}
 body.teacher-register .auth-box.register-box {
     width: min(100%, 1000px);
     max-width: 1000px;
@@ -1772,10 +1760,6 @@ footer.foot {
     .auth-form {
         padding: 28px 20px 40px;
         align-items: flex-start;
-    }
-    body.teacher-register .auth-form {
-        min-height: 100vh;
-        padding: 32px 20px 40px;
     }
     .s-menu {
         display: none;
