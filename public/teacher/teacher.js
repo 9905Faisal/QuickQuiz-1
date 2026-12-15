@@ -13,6 +13,7 @@ const session = () => {
 };
 const page = (h) => {
     document.body.classList.remove("auth");
+    document.body.classList.remove("teacher-register");
     app.innerHTML = `<div class="t-main-inner">${h}</div>`;
 };
 const shell = (h) => page(h);
@@ -70,6 +71,7 @@ async function passwordOk(pw) {
 /* ---------- Login / register ---------- */
 function authPage(mode) {
     document.body.classList.add("auth");
+    document.body.classList.toggle("teacher-register", mode === "register");
     const login = mode === "login";
     const f = (ico, label, name, ph, type = "text") =>
         `<label class="field">${label}<span class="in">${ic(ico, 20)}<input name="${name}" type="${type}" placeholder="${ph}" required autocomplete="${type === "password" ? (login ? "current-password" : "new-password") : name}"></span></label>`;
