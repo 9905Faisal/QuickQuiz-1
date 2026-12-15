@@ -576,7 +576,7 @@ body.auth .shell {
     max-width: 520px;
 }
 .auth-box.register-box {
-    max-width: 640px;
+    max-width: 760px;
 }
 .auth-box.register-box .cols {
     grid-template-columns: 1fr;
@@ -586,12 +586,12 @@ body.auth .shell {
 }
 .auth-box.register-box .field > span.in {
     width: 100%;
-    height: 56px;
+    height: 64px;
 }
 .auth-box.register-box .field input {
     width: 100%;
     min-width: 100%;
-    height: 52px;
+    height: 60px;
     font-size: 16px;
 }
 .auth-box h1 {
