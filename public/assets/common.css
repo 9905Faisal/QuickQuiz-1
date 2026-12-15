@@ -1737,9 +1737,6 @@ footer.foot {
     }
 }
 @media (max-width: 900px) {
-    .exam-details .cols {
-        grid-template-columns: 1fr !important;
-    }
     .menu {
         display: none;
     }
