@@ -246,9 +246,7 @@ async function viewCreate() {
     <div class="g2"><div class="stack">
       <div class="card exam-details"><h3 style="margin-bottom:14px">Exam details</h3><div class="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <label class="field">Exam title<span class="in"><input id="etitle" value="Classroom Exam"></span></label>
-        <label class="field">Time limit (minutes)<span class="in"><input id="edur" type="number" min="1" max="180" value="15"></span></label></div>
-        <label class="field" style="margin-top:16px">Teacher password<span class="in"><input id="teacherPassword" type="password" placeholder="Re-enter your teacher password" autocomplete="current-password" aria-describedby="teacherPasswordNote" required></span></label>
-        <p class="msg" id="teacherPasswordNote" aria-live="polite">Confirm your password before saving questions or publishing this exam.</p></div>
+        <label class="field">Time limit (minutes)<span class="in"><input id="edur" type="number" min="1" max="180" value="15"></span></label></div></div>
       <form class="card form" id="qForm"><div class="card-head" style="margin:0"><h3>Add a question</h3><span class="pill vio" id="qTypeTag"></span></div>
         <label class="field">Question type<span class="in"><select id="qType" name="type"><option value="mcq">Multiple choice (MCQ)</option><option value="fill">Fill in the blanks</option><option value="short">Short question</option><option value="broad">Broad question</option></select></span></label>
         <label class="field">Question<span class="in"><input name="question" placeholder="Enter your question" required></span></label>
@@ -287,31 +285,10 @@ async function viewCreate() {
             t === "short" || t === "broad" ? "Short and broad answers are sent to you for review." : "";
     };
     $("#qType").onchange = sync;
-    $("#teacherPassword").oninput = () => {
-        $("#teacherPasswordNote").textContent = "";
-        $("#teacherPasswordNote").className = "msg";
-    };
-    const verifyTeacherPassword = async () => {
-        const input = $("#teacherPassword");
-        const note = $("#teacherPasswordNote");
-        const showError = (message) => {
-            note.textContent = message;
-            note.className = "msg err";
-            input.focus();
-            return false;
-        };
-        if (!input.value) return showError("Enter your teacher password to continue.");
-        if (!me || !me.hash) return showError("Your teacher account could not be verified. Please log in again.");
-        if ((await sha(input.value)) !== me.hash) return showError("Incorrect teacher password.");
-        note.textContent = "";
-        note.className = "msg";
-        return true;
-    };
     sync();
     refresh();
     $("#qForm").onsubmit = async (e) => {
         e.preventDefault();
-        if (!(await verifyTeacherPassword())) return;
         const form = e.currentTarget;
         const d = Object.fromEntries(new FormData(form));
         d.type = $("#qType").value;
@@ -335,7 +312,6 @@ async function viewCreate() {
         }
         try {
             const r = await post("/api/questions", d);
-            $("#teacherPassword").value = "";
             toast(r.message || "Question added.");
             const t = $("#qType").value;
             e.target.reset();
@@ -351,15 +327,10 @@ async function viewCreate() {
         const b = $("#publish");
         b.disabled = true;
         try {
-            if (!(await verifyTeacherPassword())) {
-                b.disabled = false;
-                return;
-            }
             const r = await post("/api/rooms", {
                 title: $("#etitle").value.trim() || "Classroom Exam",
                 duration: $("#edur").value || 15,
             });
-            $("#teacherPassword").value = "";
             const rooms = getRooms();
             rooms.push({ code: r.code, title: r.title, duration: r.duration, created: Date.now() });
             Store.set(roomsKey(), rooms);
