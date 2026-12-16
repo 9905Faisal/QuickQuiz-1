@@ -279,6 +279,9 @@ async function viewCreate() {
         const t = $("#qType").value;
         $("#mcqBox").classList.toggle("hidden", t !== "mcq");
         $("#fillBox").classList.toggle("hidden", t !== "fill");
+        $$('input[name^="option"]', $("#mcqBox")).forEach((input) => (input.required = t === "mcq"));
+        $$('input[name="answer"]', $("#mcqBox")).forEach((input) => (input.required = t === "mcq"));
+        $('input[name="correctText"]', $("#fillBox")).required = t === "fill";
         $("#qTypeTag").textContent = typeName(t);
         $("#qNote").textContent =
             t === "short" || t === "broad" ? "Short and broad answers are sent to you for review." : "";
@@ -309,7 +312,27 @@ async function viewCreate() {
     $("#qForm").onsubmit = async (e) => {
         e.preventDefault();
         if (!(await verifyTeacherPassword())) return;
-        const d = Object.fromEntries(new FormData(e.target));
+        const form = e.currentTarget;
+        const d = Object.fromEntries(new FormData(form));
+        d.type = $("#qType").value;
+        d.question = form.elements.namedItem("question").value.trim();
+        if (d.type === "mcq") {
+            [1, 2, 3, 4].forEach((n) => {
+                d[`option${n}`] = form.elements.namedItem(`option${n}`).value.trim();
+            });
+            d.answer = form.querySelector('input[name="answer"]:checked')?.value || "";
+        } else if (d.type === "fill") {
+            d.correctText = form.elements.namedItem("correctText").value.trim();
+        }
+        const note = $("#qNote");
+        note.textContent = "";
+        note.className = "msg";
+        if (!d.question || (d.type === "mcq" && [1, 2, 3, 4].some((n) => !d[`option${n}`] || !d.answer)) ||
+            (d.type === "fill" && !d.correctText)) {
+            note.textContent = "Complete the question and all required fields for this question type.";
+            note.className = "msg err";
+            return;
+        }
         try {
             const r = await post("/api/questions", d);
             $("#teacherPassword").value = "";
