@@ -283,6 +283,7 @@ async function viewCreate() {
         $("#qTypeTag").textContent = typeName(t);
         $("#qNote").textContent =
             t === "short" || t === "broad" ? "Short and broad answers are sent to you for review." : "";
+        $("#qNote").className = "msg";
     };
     $("#qType").onchange = sync;
     sync();
@@ -290,6 +291,9 @@ async function viewCreate() {
     $("#qForm").onsubmit = async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
+        const saveButton = form.querySelector('button[type="submit"], button:not([type])');
+        const note = $("#qNote");
+        if (saveButton.disabled) return;
         const d = Object.fromEntries(new FormData(form));
         d.type = $("#qType").value;
         d.question = form.elements.namedItem("question").value.trim();
@@ -301,7 +305,6 @@ async function viewCreate() {
         } else if (d.type === "fill") {
             d.correctText = form.elements.namedItem("correctText").value.trim();
         }
-        const note = $("#qNote");
         note.textContent = "";
         note.className = "msg";
         if (!d.question || (d.type === "mcq" && [1, 2, 3, 4].some((n) => !d[`option${n}`] || !d.answer)) ||
@@ -310,17 +313,22 @@ async function viewCreate() {
             note.className = "msg err";
             return;
         }
+        saveButton.disabled = true;
         try {
             const r = await post("/api/questions", d);
             toast(r.message || "Question added.");
             const t = $("#qType").value;
-            e.target.reset();
+            form.reset();
             $("#qType").value = t;
             sync();
-            refresh();
+            await refresh();
+            note.textContent = r.message || "Question saved successfully.";
+            note.className = "msg ok";
         } catch (err) {
-            $("#qNote").textContent = err.message;
-            $("#qNote").className = "msg err";
+            note.textContent = err.message || "Unable to save the question.";
+            note.className = "msg err";
+        } finally {
+            saveButton.disabled = false;
         }
     };
     $("#publish").onclick = async () => {

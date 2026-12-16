@@ -99,7 +99,7 @@
       <a class="btn primary small" href="/main.cpp" target="_blank" rel="noopener">Open main.cpp in Chrome</a>
       <span id="cppLoadStatus" class="muted">Loading C++ source...</span>
     </div>
-    <pre class="cpp-code"><code id="cppCode">Unable to load main.cpp. Start the C++ server with start.bat.</code></pre>
+    <pre class="cpp-code"><code id="cppCode">Unable to load main.cpp from the C++ server.</code></pre>
   </section>
   <footer class="wrap foot"><b>QuickQuiz</b><span>Frontend: HTML · CSS · JavaScript &nbsp; | &nbsp; <a href="/main.cpp" target="_blank" rel="noopener">Backend: C++ (main.cpp)</a></span></footer>
 
@@ -127,7 +127,7 @@
         status.textContent='main.cpp loaded from the C++ server';
       }catch(error){
         status.textContent='C++ server offline';
-        code.textContent='Unable to load main.cpp. Run start.bat, then refresh this page.';
+        code.textContent='Unable to load main.cpp from the C++ server. Check that the server is available, then refresh this page.';
       }
     })();
   </script>

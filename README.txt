@@ -25,13 +25,25 @@ DEPLOY
 
 IMPORTANT DATA LIMITATION
 -------------------------
-This package is deployable as a Vercel HTTP container, but the current app stores
-exam rooms and submissions in process memory. Questions are written under
-/tmp/quickquiz-data, which is temporary. Vercel container functions can scale to
-multiple instances and scale down when idle. Therefore, rooms and saved questions
-are NOT reliably shared or persistent across restarts/instances. Before using
-QuickQuiz for real classes with multiple students, the app needs a shared database
-and the C++ code must read/write room, question, and submission data there.
+Teacher and general-quiz questions use the same C++ `/api/questions` endpoint
+and are stored as JSON in `DATA_DIR/questions.json`. For local use, the default
+`DATA_DIR` is the project's `data/` folder. Set `DATA_DIR` to a persistent,
+writable folder to keep questions across server restarts. Existing
+`questions.db` data is imported into the JSON file the first time the server
+starts after this update.
+
+Vercel's configured `DATA_DIR` is `/tmp/quickquiz-data`. That directory is
+temporary: question files can disappear when a container restarts, and separate
+container instances do not share files. The server logs a warning when it uses
+`/tmp`. Local JSON storage is not permanent production storage on Vercel. To
+guarantee production persistence without an external database, the hosting
+platform must provide a persistent volume mounted as `DATA_DIR`; if it does not,
+the platform needs some other durable storage. Exam rooms and submissions are
+also kept in process memory and are not shared across restarts or instances.
+
+No API key or external service is used by local question storage. The teacher
+panel, General Quiz, and student exam flow all read questions from the same
+backend JSON file via `/api/questions`.
 
 PROJECT FILES
 -------------
@@ -40,11 +52,12 @@ main.cpp             Original standalone console program, retained as requested
 Dockerfile.vercel    Builds and starts the website's C++ HTTP server
 vercel.json          Selects Vercel's Container runtime
 public/              Website HTML, CSS and JavaScript
-data/               Starter question data (runtime data is temporary on Vercel)
+data/               Starter questions and local questions.json storage
 
 DEMO TEACHER PASSWORD
 ---------------------
 1234. Change this and implement proper authentication before public use.
 
-This package was prepared and the C++ server was compiled/tested locally in the
-available Linux environment. A live Vercel deployment has not been performed.
+The C++ server is compiled by Dockerfile.vercel. A live Vercel deployment has
+not been performed; Vercel storage behavior should be checked against the
+project's current hosting plan and configuration.

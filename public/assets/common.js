@@ -1,19 +1,26 @@
 /* QuickQuiz shared helpers (used by the landing page, student panel and teacher panel) */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const apiBase = window.QUICKQUIZ_API_URL || "";
+const apiBase = "";
 const sourceUrl = (apiBase || "") + "/main.cpp";
 
 /* ---- Talking to the C++ server (same routes as before) ---- */
 async function api(path, opts = {}) {
-    const r = await fetch(apiBase + path, opts);
+    let r;
+    try {
+        r = await fetch(apiBase + path, opts);
+    } catch (error) {
+        throw Error(`Could not connect to the QuickQuiz server: ${error.message}`);
+    }
+    const text = await r.text();
     let d;
     try {
-        d = await r.json();
-    } catch {
-        throw Error("The C++ server returned an invalid response.");
+        d = text ? JSON.parse(text) : {};
+    } catch (error) {
+        if (!r.ok) throw Error(`Request failed with HTTP ${r.status}: ${text || r.statusText}`);
+        throw Error(`The C++ server returned invalid JSON: ${error.message}`);
     }
-    if (!r.ok) throw Error(d.message || "Request failed");
+    if (!r.ok) throw Error(d.message || `Request failed with HTTP ${r.status}: ${r.statusText}`);
     return d;
 }
 const post = (path, obj) =>
